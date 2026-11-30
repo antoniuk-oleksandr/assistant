@@ -124,9 +124,10 @@ var _ = Describe("reminder service", func() {
 		Expect(items[0].Subject).To(Equal("Reminder: Weekly report"))
 		Expect(items[0].DueAt).To(Equal(item.DueAt))
 		Expect(items[0].ClassroomLink).To(Equal("https://classroom/task-1"))
-		for _, value := range []string{"Weekly report", item.DueAt, "48h0m0s", "https://classroom/task-1"} {
+		for _, value := range []string{"Weekly report", item.DueAt, "48h0m0s"} {
 			Expect(items[0].Message).To(ContainSubstring(value))
 		}
+		Expect(items[0].Message).NotTo(ContainSubstring("https://classroom/task-1"))
 	})
 
 	It("propagates unexpected lookup errors", func() {

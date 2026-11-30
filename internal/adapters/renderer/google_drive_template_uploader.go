@@ -36,7 +36,7 @@ func newGoogleDriveTemplateUploader(cfg config.DriveConfig) (templateUploader, e
 		return nil, nil
 	}
 	if cfg.ClientID == "" || cfg.ClientSecret == "" || cfg.RefreshToken == "" {
-		return nil, fmt.Errorf("Google Drive OAuth requires GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN")
+		return nil, fmt.Errorf("Google Drive OAuth requires ASSISTANT_GOOGLE_CLIENT_ID, ASSISTANT_GOOGLE_CLIENT_SECRET, and ASSISTANT_GOOGLE_REFRESH_TOKEN")
 	}
 	base := cfg.BaseURL
 	if base == "" {
@@ -44,7 +44,7 @@ func newGoogleDriveTemplateUploader(cfg config.DriveConfig) (templateUploader, e
 	}
 	u, err := url.Parse(base)
 	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && u.Scheme != "http") {
-		return nil, fmt.Errorf("invalid GOOGLE_DRIVE_BASE_URL")
+		return nil, fmt.Errorf("invalid ASSISTANT_GOOGLE_DRIVE_BASE_URL")
 	}
 	oauth := oauth2.Config{
 		ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret,

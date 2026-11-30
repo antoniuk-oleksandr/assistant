@@ -42,7 +42,7 @@ func (*connectedfilesGinkgoTest) Run(name string, fn func(*connectedfilesGinkgoT
 }
 
 func testPollingPersistsMixedConnectedFileOutcomes(t *connectedfilesGinkgoTest) {
-	t.Setenv("REPORT_RENDERER", "local-xlsx")
+	t.Setenv("ASSISTANT_REPORT_RENDERER", "local-xlsx")
 	g := NewWithT(t)
 	const pdfLink = "https://drive.google.com/file/d/pdf/view?resourcekey=fixture-key"
 	const docsLink = "https://docs.google.com/document/d/denied/edit"
@@ -118,14 +118,14 @@ func testPollingPersistsMixedConnectedFileOutcomes(t *connectedfilesGinkgoTest) 
 	}))
 	t.Cleanup(server.Close)
 	dir := t.TempDir()
-	t.Setenv("SQLITE_DATABASE_PATH", filepath.Join(dir, "state.db"))
-	t.Setenv("GOOGLE_CLASSROOM_BASE_URL", server.URL+"/v1")
-	t.Setenv("GOOGLE_CLASSROOM_ACCESS_TOKEN", "fixture-classroom-token")
-	t.Setenv("GOOGLE_DRIVE_BASE_URL", server.URL+"/drive/v3")
-	t.Setenv("GOOGLE_CLIENT_ID", "")
-	t.Setenv("GOOGLE_CLIENT_SECRET", "")
-	t.Setenv("GOOGLE_REFRESH_TOKEN", "")
-	t.Setenv("GOOGLE_DRIVE_MATERIAL_DIR", filepath.Join(dir, "attachments"))
+	t.Setenv("ASSISTANT_SQLITE_DATABASE_PATH", filepath.Join(dir, "state.db"))
+	t.Setenv("ASSISTANT_GOOGLE_CLASSROOM_BASE_URL", server.URL+"/v1")
+	t.Setenv("ASSISTANT_GOOGLE_CLASSROOM_ACCESS_TOKEN", "fixture-classroom-token")
+	t.Setenv("ASSISTANT_GOOGLE_DRIVE_BASE_URL", server.URL+"/drive/v3")
+	t.Setenv("ASSISTANT_GOOGLE_CLIENT_ID", "")
+	t.Setenv("ASSISTANT_GOOGLE_CLIENT_SECRET", "")
+	t.Setenv("ASSISTANT_GOOGLE_REFRESH_TOKEN", "")
+	t.Setenv("ASSISTANT_GOOGLE_DRIVE_MATERIAL_DIR", filepath.Join(dir, "attachments"))
 	var (
 		poller         *application.PollingService
 		courses        cli.ClassroomService
@@ -260,7 +260,7 @@ func testPollingPersistsMixedConnectedFileOutcomes(t *connectedfilesGinkgoTest) 
 }
 
 func testFxPollingAnalyzesUnknownMaterialAndPersistsLowConfidence(t *connectedfilesGinkgoTest) {
-	t.Setenv("REPORT_RENDERER", "local-xlsx")
+	t.Setenv("ASSISTANT_REPORT_RENDERER", "local-xlsx")
 	g := NewWithT(t)
 	const materialBody = "opaque evidence payload"
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -289,14 +289,14 @@ func testFxPollingAnalyzesUnknownMaterialAndPersistsLowConfidence(t *connectedfi
 	t.Cleanup(server.Close)
 	dir := t.TempDir()
 	databasePath := filepath.Join(dir, "state.db")
-	t.Setenv("SQLITE_DATABASE_PATH", databasePath)
-	t.Setenv("GOOGLE_CLASSROOM_BASE_URL", server.URL+"/v1")
-	t.Setenv("GOOGLE_CLASSROOM_ACCESS_TOKEN", "fixture-classroom-token")
-	t.Setenv("GOOGLE_DRIVE_BASE_URL", server.URL+"/drive/v3")
-	t.Setenv("GOOGLE_CLIENT_ID", "")
-	t.Setenv("GOOGLE_CLIENT_SECRET", "")
-	t.Setenv("GOOGLE_REFRESH_TOKEN", "")
-	t.Setenv("GOOGLE_DRIVE_MATERIAL_DIR", filepath.Join(dir, "attachments"))
+	t.Setenv("ASSISTANT_SQLITE_DATABASE_PATH", databasePath)
+	t.Setenv("ASSISTANT_GOOGLE_CLASSROOM_BASE_URL", server.URL+"/v1")
+	t.Setenv("ASSISTANT_GOOGLE_CLASSROOM_ACCESS_TOKEN", "fixture-classroom-token")
+	t.Setenv("ASSISTANT_GOOGLE_DRIVE_BASE_URL", server.URL+"/drive/v3")
+	t.Setenv("ASSISTANT_GOOGLE_CLIENT_ID", "")
+	t.Setenv("ASSISTANT_GOOGLE_CLIENT_SECRET", "")
+	t.Setenv("ASSISTANT_GOOGLE_REFRESH_TOKEN", "")
+	t.Setenv("ASSISTANT_GOOGLE_DRIVE_MATERIAL_DIR", filepath.Join(dir, "attachments"))
 
 	newApp := func() (*fx.App, *application.PollingService, cli.ClassroomService, cli.ReportService, ports.TaskBindingRepository, ports.SubmissionRepository, ports.ScenarioCourseBindingRepository) {
 		var (

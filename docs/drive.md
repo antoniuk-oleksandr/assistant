@@ -16,10 +16,10 @@ Set these values in the process environment or a private, untracked `.env`:
 
 | Variable | Value |
 | --- | --- |
-| `GOOGLE_CLIENT_ID` | Shared Google OAuth client ID |
-| `GOOGLE_CLIENT_SECRET` | Shared Google OAuth client secret |
-| `GOOGLE_REFRESH_TOKEN` | Offline refresh token authorized for the required Google APIs |
-| `GOOGLE_DRIVE_MATERIAL_DIR` | Optional private directory for local attachment snapshots |
+| `ASSISTANT_GOOGLE_CLIENT_ID` | Shared Google OAuth client ID |
+| `ASSISTANT_GOOGLE_CLIENT_SECRET` | Shared Google OAuth client secret |
+| `ASSISTANT_GOOGLE_REFRESH_TOKEN` | Offline refresh token authorized for the required Google APIs |
+| `ASSISTANT_GOOGLE_DRIVE_MATERIAL_DIR` | Optional private directory for local attachment snapshots |
 
 All three OAuth values are required together. Drive gets and refreshes access
 tokens as needed; it does not reuse the Classroom bearer token. Never commit

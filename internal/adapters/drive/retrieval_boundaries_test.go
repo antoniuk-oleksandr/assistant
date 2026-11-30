@@ -48,7 +48,7 @@ func testDriveEndpointValidation(t *retrievalboundariesGinkgoTest) {
 	}
 	for _, raw := range []string{"http://fixture.invalid/drive/v3", "https://fixture@localhost", "https://localhost/?x=y", "https://localhost/#fragment", "https://%zz"} {
 		_, err := drive.NewMaterialRetrieverWithTokenSource(config.DriveConfig{BaseURL: raw}, fixtureToken())
-		NewWithT(t).Expect(err).To(MatchError(ContainSubstring("invalid GOOGLE_DRIVE_BASE_URL")), raw)
+		NewWithT(t).Expect(err).To(MatchError(ContainSubstring("invalid ASSISTANT_GOOGLE_DRIVE_BASE_URL")), raw)
 	}
 }
 

@@ -622,49 +622,49 @@ The run model provides recovery after restart, auditability, and idempotent proc
 Secrets and machine-specific values are loaded from environment variables, typically through a local `.env` file:
 
 ```text
-GOOGLE_CLIENT_ID
-GOOGLE_CLIENT_SECRET
-GOOGLE_REFRESH_TOKEN
-GOOGLE_CREDENTIALS_PATH
-GOOGLE_CLASSROOM_ID
-SMTP_HOST
-SMTP_PORT
-SMTP_USERNAME
-SMTP_PASSWORD
-SMTP_FROM
-REPORT_READY_EMAIL_TEMPLATE
-REMINDER_TEMPLATE_PATH
-TELEGRAM_BOT_TOKEN
-TELEGRAM_BOT_USERNAME
-TELEGRAM_BASE_URL
-TELEGRAM_CHAT_ID
-SQLITE_DATABASE_PATH
-LOG_DIRECTORY
+ASSISTANT_GOOGLE_CLIENT_ID
+ASSISTANT_GOOGLE_CLIENT_SECRET
+ASSISTANT_GOOGLE_REFRESH_TOKEN
+ASSISTANT_GOOGLE_CREDENTIALS_PATH
+ASSISTANT_GOOGLE_CLASSROOM_ID
+ASSISTANT_SMTP_HOST
+ASSISTANT_SMTP_PORT
+ASSISTANT_SMTP_USERNAME
+ASSISTANT_SMTP_PASSWORD
+ASSISTANT_SMTP_FROM
+ASSISTANT_REPORT_READY_EMAIL_TEMPLATE
+ASSISTANT_REMINDER_TEMPLATE_PATH
+ASSISTANT_TELEGRAM_BOT_TOKEN
+ASSISTANT_TELEGRAM_BOT_USERNAME
+ASSISTANT_TELEGRAM_BASE_URL
+ASSISTANT_TELEGRAM_CHAT_ID
+ASSISTANT_SQLITE_DATABASE_PATH
+ASSISTANT_LOG_DIRECTORY
 ```
 
 After a Google Sheet is generated, each active Classroom participant with an
 email address receives a report-ready email through Google SMTP. Its body is
 loaded from `templates/report-ready-email.txt` unless
-`REPORT_READY_EMAIL_TEMPLATE` is set. The `<google_sheet_link>` tag is replaced
+`ASSISTANT_REPORT_READY_EMAIL_TEMPLATE` is set. The `<google_sheet_link>` tag is replaced
 with the generated Sheet URL. Configure a Google app password in
-`SMTP_PASSWORD`, use `smtp.gmail.com` on port `587`, and set `SMTP_FROM` to
-the authenticated Gmail address (or leave it empty to use `SMTP_USERNAME`).
+`ASSISTANT_SMTP_PASSWORD`, use `smtp.gmail.com` on port `587`, and set `ASSISTANT_SMTP_FROM` to
+the authenticated Gmail address (or leave it empty to use `ASSISTANT_SMTP_USERNAME`).
 Report recipients come from active Classroom participants stored in SQLite;
 their email addresses are populated by the Classroom API. After the report
-email is sent, the same rendered message is sent to `TELEGRAM_CHAT_ID` when an
+email is sent, the same rendered message is sent to `ASSISTANT_TELEGRAM_CHAT_ID` when an
 active recipient has a paired Telegram channel configured. Telegram pairing is
 based on a one-time token generated for the selected teacher; no phone number
 is stored or requested.
 
-Telegram delivery uses `TELEGRAM_BOT_TOKEN` and defaults to
-`https://api.telegram.org`; `TELEGRAM_BASE_URL` can point to a test server.
-`TELEGRAM_CHAT_ID` supplies the default Telegram destination when a delivery
+Telegram delivery uses `ASSISTANT_TELEGRAM_BOT_TOKEN` and defaults to
+`https://api.telegram.org`; `ASSISTANT_TELEGRAM_BASE_URL` can point to a test server.
+`ASSISTANT_TELEGRAM_CHAT_ID` supplies the default Telegram destination when a delivery
 target does not provide one. An explicit teacher channel destination still
 takes precedence. Providers are disabled by configuration in local tests and
 no external calls are made unless credentials are present.
 
 `teacher telegram-bind` generates a one-time Telegram pairing link when
-`TELEGRAM_BOT_USERNAME` is configured. The recipient opens the link and presses
+`ASSISTANT_TELEGRAM_BOT_USERNAME` is configured. The recipient opens the link and presses
 Start; the application verifies the one-time token before saving the private
 Telegram chat ID for that recipient.
 
@@ -672,7 +672,7 @@ At the configured preliminary-before-deadline phase, missing roster participants
 Google SMTP email reminder when their profile has an email address. The reminder
 contains the task title, due date, remaining time, and Classroom task link. Its
 default template is `templates/missing-submission-reminder.txt`; the path can be
-overridden with `REMINDER_TEMPLATE_PATH`. Reminder records retain the rendered
+overridden with `ASSISTANT_REMINDER_TEMPLATE_PATH`. Reminder records retain the rendered
 subject/body and delivery status in SQLite, and the unique task/participant/
 channel/kind key prevents duplicate reminders.
 
@@ -680,9 +680,9 @@ At the preliminary deadline, the active recipient with a Telegram binding also
 receives an administrator summary by email and Telegram. The summary lists
 users who have not submitted files, or states that everybody has already sent
 the files when the missing list is empty. Both channels receive the same
-message body; `TELEGRAM_CHAT_ID` supplies the Telegram destination.
+message body; `ASSISTANT_TELEGRAM_CHAT_ID` supplies the Telegram destination.
 
-`GOOGLE_CLASSROOM_ID` is the normalized numeric course ID. The preferred way to register it is:
+`ASSISTANT_GOOGLE_CLASSROOM_ID` is the normalized numeric course ID. The preferred way to register it is:
 
 ```text
 course add https://classroom.google.com/c/OTAwNDIzOTQ1Mjk3
@@ -692,18 +692,18 @@ This stores `900423945297`, not the encoded URL segment.
 
 Classroom task lifecycle metadata is stored separately: provider creation and
 update timestamps, local discovery and last-seen timestamps, due date, due
-time, and `GOOGLE_CLASSROOM_TIMEZONE` used to interpret the due fields. The
+time, and `ASSISTANT_GOOGLE_CLASSROOM_TIMEZONE` used to interpret the due fields. The
 default timezone is UTC when the variable is not configured.
 
 Each task also stores one idempotent lifecycle phase: `discovery`,
 `three_days_before`, `one_day_before`, `deadline_reached`, or `completed`, plus
 the timestamp at which that phase was reached. The phase names are retained for
 compatibility, but their windows are configurable through
-`REPORT_PRELIMINARY_BEFORE` and `REPORT_REFRESH_BEFORE`. Values accept `d`,
+`ASSISTANT_REPORT_PRELIMINARY_BEFORE` and `ASSISTANT_REPORT_REFRESH_BEFORE`. Values accept `d`,
 `h`, `m`, and `s` suffixes, so `5m` and `2m` can be used for local testing.
 The scheduler does not poll on a fixed interval. It waits until
-`due_at - REPORT_PRELIMINARY_BEFORE` to build the first report, then
-`due_at - REPORT_REFRESH_BEFORE` to fetch and rebuild only when submissions
+`due_at - ASSISTANT_REPORT_PRELIMINARY_BEFORE` to build the first report, then
+`due_at - ASSISTANT_REPORT_REFRESH_BEFORE` to fetch and rebuild only when submissions
 changed, and finally `due_at` to disable the task binding. It does not build a
 new file at the deadline.
 Re-running the poller while a task remains in the same phase does not change

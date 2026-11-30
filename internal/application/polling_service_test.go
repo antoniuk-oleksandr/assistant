@@ -504,12 +504,14 @@ var _ = Describe("polling service", func() {
 		service = application.NewPollingServiceWithScenarioCollectionAndRosterAndMissing(
 			pollingCourseRepository{courses: []classroom.Course{{ExternalID: "course-1", Status: classroom.Active}}}, source, &pollingTaskRepository{}, pollingBindingRepository{bindings: []task.Binding{{Task: item}}}, &pollingSubmissionRepository{}, nil, nil, nil, nil, scenario.Registry{}, participants, &pollingMissingRepository{items: map[int64][]ports.MissingSubmitter{}},
 		)
+		service.SetClock(func() time.Time { return time.Date(2026, 11, 22, 12, 0, 0, 0, time.UTC) })
 		Expect(service.Refresh(ctx)).To(MatchError(ContainSubstring("list expected participants")))
 
 		participants = &pollingParticipantRepository{items: map[int64][]task.Participant{70: {{ExternalID: "user-1"}}}}
 		service = application.NewPollingServiceWithScenarioCollectionAndRosterAndMissing(
 			pollingCourseRepository{courses: []classroom.Course{{ExternalID: "course-1", Status: classroom.Active}}}, source, &pollingTaskRepository{}, pollingBindingRepository{bindings: []task.Binding{{Task: item}}}, &pollingSubmissionRepository{}, nil, nil, nil, nil, scenario.Registry{}, participants, &pollingMissingRepository{items: map[int64][]ports.MissingSubmitter{}, reconcileErr: errors.New("reconcile persistence failed")},
 		)
+		service.SetClock(func() time.Time { return time.Date(2026, 11, 22, 12, 0, 0, 0, time.UTC) })
 		Expect(service.Refresh(ctx)).To(MatchError(ContainSubstring("reconcile missing submitters")))
 	})
 

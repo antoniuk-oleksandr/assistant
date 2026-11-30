@@ -47,13 +47,13 @@ func newGoogleSheetsClient(cfg config.SheetsConfig) (sheetsClient, error) {
 	}
 	u, err := url.Parse(baseURL)
 	if err != nil || u.Host == "" || u.User != nil || u.RawQuery != "" || u.Fragment != "" || (u.Scheme != "https" && u.Scheme != "http") {
-		return nil, fmt.Errorf("invalid GOOGLE_SHEETS_BASE_URL")
+		return nil, fmt.Errorf("invalid ASSISTANT_GOOGLE_SHEETS_BASE_URL")
 	}
 	if cfg.ClientID == "" && cfg.ClientSecret == "" && cfg.RefreshToken == "" {
 		return nil, fmt.Errorf("Google Sheets OAuth credentials are required")
 	}
 	if cfg.ClientID == "" || cfg.ClientSecret == "" || cfg.RefreshToken == "" {
-		return nil, fmt.Errorf("Google Sheets OAuth requires GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, and GOOGLE_REFRESH_TOKEN")
+		return nil, fmt.Errorf("Google Sheets OAuth requires ASSISTANT_GOOGLE_CLIENT_ID, ASSISTANT_GOOGLE_CLIENT_SECRET, and ASSISTANT_GOOGLE_REFRESH_TOKEN")
 	}
 	oauth := oauth2.Config{ClientID: cfg.ClientID, ClientSecret: cfg.ClientSecret, Scopes: []string{sheetsScope}, Endpoint: oauth2.Endpoint{TokenURL: "https://oauth2.googleapis.com/token", AuthStyle: oauth2.AuthStyleInParams}}
 	tokens := oauth.TokenSource(context.Background(), &oauth2.Token{RefreshToken: cfg.RefreshToken})
