@@ -11,8 +11,15 @@ import (
 	"github.com/joho/godotenv"
 )
 
-const SQLitePathEnv = "SQLITE_DATABASE_PATH"
+const EnvironmentPrefix = "ASSISTANT_"
+
+const SQLitePathEnv = EnvironmentPrefix + "SQLITE_DATABASE_PATH"
 const DefaultSQLitePath = "data/report-system.db"
+
+// EnvironmentKey returns the externally visible name of an application
+// setting. Keeping the prefix in one place prevents unscoped environment
+// variables from leaking into the process configuration.
+func EnvironmentKey(name string) string { return EnvironmentPrefix + name }
 
 type DatabaseConfig struct {
 	SQLitePath string
@@ -101,9 +108,10 @@ func Load() (Config, error) {
 		path = DefaultSQLitePath
 	}
 	if strings.TrimSpace(path) == "" || strings.ContainsRune(path, 0) {
-		return Config{}, errors.New("SQLITE_DATABASE_PATH must be a non-empty file path")
+		return Config{}, errors.New(EnvironmentKey("SQLITE_DATABASE_PATH") + " must be a non-empty file path")
 	}
 	get := func(key string) string {
+		key = EnvironmentKey(key)
 		if value, ok := os.LookupEnv(key); ok {
 			return value
 		}
@@ -111,11 +119,11 @@ func Load() (Config, error) {
 	}
 	preliminary, err := parseFlexibleDuration(get("REPORT_PRELIMINARY_BEFORE"), 72*time.Hour)
 	if err != nil {
-		return Config{}, errors.New("REPORT_PRELIMINARY_BEFORE must be a duration such as 3d or 72h")
+		return Config{}, errors.New(EnvironmentKey("REPORT_PRELIMINARY_BEFORE") + " must be a duration such as 3d or 72h")
 	}
 	refresh, err := parseFlexibleDuration(get("REPORT_REFRESH_BEFORE"), 24*time.Hour)
 	if err != nil || refresh > preliminary {
-		return Config{}, errors.New("REPORT_REFRESH_BEFORE must be a duration no greater than REPORT_PRELIMINARY_BEFORE")
+		return Config{}, errors.New(EnvironmentKey("REPORT_REFRESH_BEFORE") + " must be a duration no greater than " + EnvironmentKey("REPORT_PRELIMINARY_BEFORE"))
 	}
 	materialDir := get("GOOGLE_DRIVE_MATERIAL_DIR")
 	if materialDir == "" {
@@ -150,13 +158,13 @@ func Load() (Config, error) {
 		logLevel = "info"
 	}
 	if logLevel != "debug" && logLevel != "info" && logLevel != "warn" && logLevel != "error" {
-		return Config{}, errors.New("LOG_LEVEL must be one of debug, info, warn, or error")
+		return Config{}, errors.New(EnvironmentKey("LOG_LEVEL") + " must be one of debug, info, warn, or error")
 	}
 	smtpPort := 587
 	if configuredPort := strings.TrimSpace(get("SMTP_PORT")); configuredPort != "" {
 		parsedPort, parseErr := strconv.Atoi(configuredPort)
 		if parseErr != nil || parsedPort < 1 || parsedPort > 65535 {
-			return Config{}, errors.New("SMTP_PORT must be a valid TCP port")
+			return Config{}, errors.New(EnvironmentKey("SMTP_PORT") + " must be a valid TCP port")
 		}
 		smtpPort = parsedPort
 	}

@@ -23,7 +23,7 @@ func NewConfiguredReportRenderer(reportCfg config.ReportConfig, sheetsCfg config
 	}
 	if reportCfg.Renderer != "google-sheets" {
 		if reportCfg.Renderer != "" && reportCfg.Renderer != "local-xlsx" {
-			return nil, fmt.Errorf("unsupported REPORT_RENDERER %q", reportCfg.Renderer)
+			return nil, fmt.Errorf("unsupported ASSISTANT_REPORT_RENDERER %q", reportCfg.Renderer)
 		}
 		return NewLocalXLSXRenderer(), nil
 	}

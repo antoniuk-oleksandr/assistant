@@ -3,6 +3,7 @@ package application
 import (
 	"context"
 	"errors"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -107,6 +108,15 @@ var _ = Describe("polling internal helpers", func() {
 	It("reports a missing reminder template", func() {
 		_, err := renderReminderMessageFromPath(filepath.Join(GinkgoT().TempDir(), "definitely-missing-reminder-template.txt"), "Task", "2026-11-30T00:00:00Z", "https://classroom.example/task", time.Minute)
 		Expect(err).To(HaveOccurred())
+	})
+
+	It("omits Classroom links from reminder messages", func() {
+		path := filepath.Join(GinkgoT().TempDir(), "reminder.txt")
+		Expect(os.WriteFile(path, []byte("Task: <task_title>\nClassroom task: <classroom_link>"), 0600)).To(Succeed())
+		message, err := renderReminderMessageFromPath(path, "Task", "2026-11-30T00:00:00Z", "https://classroom.example/task", time.Minute)
+		Expect(err).NotTo(HaveOccurred())
+		Expect(message).To(Equal("Task: Task\nClassroom task: "))
+		Expect(message).NotTo(ContainSubstring("https://classroom.example/task"))
 	})
 
 	It("stops material processing after cancellation", func() {

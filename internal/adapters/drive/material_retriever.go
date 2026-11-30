@@ -60,7 +60,7 @@ func NewMaterialRetrieverWithTokenSource(cfg config.DriveConfig, tokens oauth2.T
 	}
 	u, err := url.Parse(baseURL)
 	if err != nil || !validBaseURL(u) {
-		return nil, fmt.Errorf("invalid GOOGLE_DRIVE_BASE_URL: expected HTTPS or loopback HTTP without credentials, query, or fragment")
+		return nil, fmt.Errorf("invalid ASSISTANT_GOOGLE_DRIVE_BASE_URL: expected HTTPS or loopback HTTP without credentials, query, or fragment")
 	}
 	return &materialRetriever{
 		baseURL:     strings.TrimRight(u.String(), "/"),

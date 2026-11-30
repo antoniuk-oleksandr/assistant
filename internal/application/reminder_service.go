@@ -150,9 +150,12 @@ func renderReminderMessageFromPath(path, title, dueAt, link string, remaining ti
 		"<task_title>":     title,
 		"<due_at>":         dueAt,
 		"<remaining_time>": remaining.Round(time.Minute).String(),
-		"<classroom_link>": link,
 	} {
 		message = strings.ReplaceAll(message, tag, value)
 	}
+	// Classroom links are intentionally omitted from reminder messages sent by
+	// email and Telegram. Remove the tag as well for custom templates so an old
+	// template cannot leak the broken URL.
+	message = strings.ReplaceAll(message, "<classroom_link>", "")
 	return message, nil
 }

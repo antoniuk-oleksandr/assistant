@@ -85,32 +85,32 @@ Create a repository-root `.env` file. Never commit it.
 
 ```env
 # Default: data/report-system.db
-SQLITE_DATABASE_PATH=data/report-system.db
+ASSISTANT_SQLITE_DATABASE_PATH=data/report-system.db
 
 # Default: google-sheets. Alternative: local-xlsx
-REPORT_RENDERER=google-sheets
+ASSISTANT_REPORT_RENDERER=google-sheets
 
-GOOGLE_SHEETS_REPORT_TITLE=Scientific activity report
-GOOGLE_SHEETS_BASE_URL=https://sheets.googleapis.com/v4
+ASSISTANT_GOOGLE_SHEETS_REPORT_TITLE=Scientific activity report
+ASSISTANT_GOOGLE_SHEETS_BASE_URL=https://sheets.googleapis.com/v4
 
 # Used to interpret Google Classroom due dates and times.
-GOOGLE_CLASSROOM_TIMEZONE=Europe/Kyiv
+ASSISTANT_GOOGLE_CLASSROOM_TIMEZONE=Europe/Kyiv
 
 # Deadline windows; supports 3d, 5m, 2h, and other positive durations.
-REPORT_PRELIMINARY_BEFORE=3d
-REPORT_REFRESH_BEFORE=1d
+ASSISTANT_REPORT_PRELIMINARY_BEFORE=3d
+ASSISTANT_REPORT_REFRESH_BEFORE=1d
 
 ```
 
-For fast local testing, set `REPORT_PRELIMINARY_BEFORE=2m` and
-`REPORT_REFRESH_BEFORE=1m`. The scheduler waits for those exact deadline offsets.
+For fast local testing, set `ASSISTANT_REPORT_PRELIMINARY_BEFORE=2m` and
+`ASSISTANT_REPORT_REFRESH_BEFORE=1m`. The scheduler waits for those exact deadline offsets.
 
 ### Google OAuth
 
 ```env
-GOOGLE_CLIENT_ID=...
-GOOGLE_CLIENT_SECRET=...
-GOOGLE_REFRESH_TOKEN=...
+ASSISTANT_GOOGLE_CLIENT_ID=...
+ASSISTANT_GOOGLE_CLIENT_SECRET=...
+ASSISTANT_GOOGLE_REFRESH_TOKEN=...
 ```
 
 The three values identify one OAuth client and one authorized Google account. The
@@ -141,15 +141,15 @@ Enable 2-Step Verification for the Google account and create a Google app
 password. Google SMTP uses STARTTLS on port 587.
 
 ```env
-SMTP_HOST=smtp.gmail.com
-SMTP_PORT=587
-SMTP_USERNAME=sender@gmail.com
-SMTP_PASSWORD=your-google-app-password
-SMTP_FROM=sender@gmail.com
+ASSISTANT_SMTP_HOST=smtp.gmail.com
+ASSISTANT_SMTP_PORT=587
+ASSISTANT_SMTP_USERNAME=sender@gmail.com
+ASSISTANT_SMTP_PASSWORD=your-google-app-password
+ASSISTANT_SMTP_FROM=sender@gmail.com
 # Optional custom template:
-# REPORT_READY_EMAIL_TEMPLATE=templates/report-ready-email.txt
+# ASSISTANT_REPORT_READY_EMAIL_TEMPLATE=templates/report-ready-email.txt
 # Optional missing-submission reminder template:
-# REMINDER_TEMPLATE_PATH=templates/missing-submission-reminder.txt
+# ASSISTANT_REMINDER_TEMPLATE_PATH=templates/missing-submission-reminder.txt
 ```
 
 Report recipients are not configured in `.env`. Google Classroom participants
@@ -175,21 +175,22 @@ email reminder per missing roster participant. The reminder includes the task
 title, due date, remaining time, and Classroom link. Reminder attempts and
 failures are persisted in SQLite and deduplicated by task, participant, channel,
 and phase. The default body is `templates/missing-submission-reminder.txt`;
-override it with `REMINDER_TEMPLATE_PATH` and use `<task_title>`, `<due_at>`,
-`<remaining_time>`, and `<classroom_link>` placeholders.
+override it with `ASSISTANT_REMINDER_TEMPLATE_PATH` and use `<task_title>`, `<due_at>`,
+`<remaining_time>` placeholders. Classroom task links are intentionally not
+included in reminder messages.
 
 At the same configured preliminary deadline, the administrator receives one
 summary by email and Telegram. It lists users who have not sent their files;
 when none are missing, it says that everybody has already sent the files. The
 active Telegram binding identifies the administrator's private chat.
-`TELEGRAM_CHAT_ID` remains a legacy fallback when no paired chat exists.
+`ASSISTANT_TELEGRAM_CHAT_ID` remains a legacy fallback when no paired chat exists.
 
 ### Google Drive settings
 
 ```env
 # Default: data/materials
-GOOGLE_DRIVE_MATERIAL_DIR=data/materials
-GOOGLE_DRIVE_BASE_URL=https://www.googleapis.com/drive/v3
+ASSISTANT_GOOGLE_DRIVE_MATERIAL_DIR=data/materials
+ASSISTANT_GOOGLE_DRIVE_BASE_URL=https://www.googleapis.com/drive/v3
 ```
 
 See [docs/drive.md](docs/drive.md) for Drive authorization details and

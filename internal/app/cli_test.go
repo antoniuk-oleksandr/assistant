@@ -49,8 +49,8 @@ var _ = Describe("RunCLI", func() {
 	BeforeEach(func() {
 		dir := GinkgoT().TempDir()
 		Expect(os.Setenv(config.SQLitePathEnv, filepath.Join(dir, "state.db"))).To(Succeed())
-		Expect(os.Setenv("LOG_DIRECTORY", filepath.Join(dir, "logs"))).To(Succeed())
-		Expect(os.Setenv("REPORT_RENDERER", "local-xlsx")).To(Succeed())
+		Expect(os.Setenv("ASSISTANT_LOG_DIRECTORY", filepath.Join(dir, "logs"))).To(Succeed())
+		Expect(os.Setenv("ASSISTANT_REPORT_RENDERER", "local-xlsx")).To(Succeed())
 	})
 
 	It("starts the application and configures the report workflow", func(ctx SpecContext) {
